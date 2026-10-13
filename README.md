@@ -13,6 +13,7 @@ xzy-project/
 ├── m2_waypoint_control/      # 控制：LOS 制导 + PID 航点跟踪
 ├── m3_path_planning/         # 规划：A*（洋流版本留给船）
 ├── m4_swarm/                 # 协同：领航-跟随编队 + 避碰
+├── thesis/                   # 毕业设计选题存档（无人机集群分布式任务分配，考后启动）
 ├── ros2_car/                 # 车上跑 ROS2+Gazebo+RViz 的教程（turtlebot3）
 ├── docker/                   # ROS2 Humble 容器（20.04 上用 Docker 跑）
 ├── maps/                     # ROS1 主线建图保存的地图（map.yaml + map.pgm）
