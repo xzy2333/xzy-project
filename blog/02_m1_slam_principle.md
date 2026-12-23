@@ -220,4 +220,4 @@ score(修正位姿) < score(预测位姿) + 0.2  →  拒绝修正
 3. 相关扫描匹配的搜索范围（半窗口）和步长有什么区别？窗口大小怎么选？
 4. 实验三为什么要带墙？无墙时发散说明什么，又不说明什么？
 
-参考答案见 [docs/self_test_answers.md](../docs/self_test_answers.md)。
+相关实验数据与口径见 [m1_slam_sim/EXPERIMENTS.md](../m1_slam_sim/EXPERIMENTS.md)。

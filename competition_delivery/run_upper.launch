@@ -1,0 +1,86 @@
+<?xml version="1.0"?>
+
+<launch>
+
+  <!-- topic and frame -->
+  <arg name="map_frame" default="map" />
+  <arg name="odom_frame" default="odom" />
+  <arg name="base_frame" default="base_link" />
+  <arg name="imu_frame" default="imu_link" />
+  <arg name="laser_frame" default="laser_link" />
+
+  <arg name="cmd_topic" default="/cmd_vel" />
+  <arg name="scan_topic" default="/scan" />
+  <arg name="point_cloud_topic" default="/point_cloud" />
+  <arg name="map_topic" default="/map" />
+  <arg name="odom_topic" default="/odom" />
+  <arg name="odom_real_topic" default="/odom_real" />
+  <arg name="imu_topic" default="/imu/data" />
+
+  <arg name="origin_x" default="0.0" />
+  <arg name="origin_y" default="0.0" />
+  <arg name="origin_yaw" default="0.0" />
+
+  <!-- launch option -->
+  <arg name="gmapping" default="false" /> <!-- 使用gmapping建图 -->
+  <arg name="savemap_gmap" default="false" /> <!-- 保存gmapping的建图结果 -->
+  <arg name="navigation" default="false" /> <!-- 在有地图的情况下进行导航 -->
+  <arg name="rviz" default="false" /> <!-- 打开Rviz -->
+
+
+
+
+  <!-- gmapping -->
+  <group if="$(arg gmapping)">
+    <!-- Gmapping -->
+    <include file="$(find r8c_gmapping)/launch/run_gmapping.launch">
+        <arg name="scan_topic" default="$(arg scan_topic)" />
+        <arg name="base_frame" default="$(arg base_frame)" />
+        <arg name="map_frame" default="$(arg map_frame)" />
+        <arg name="odom_frame" default="$(arg odom_frame)" />
+    </include>
+    <!-- EKF -->
+    <include file="$(find ekf_localization)/launch/robot_localization.launch">
+      <arg name="publish_tf" default="true" />
+      <arg name="odom_frame" default="$(arg odom_frame)" />
+      <arg name="odom_pub_topic" default="$(arg odom_topic)" />
+      <arg name="imu0_topic" default="$(arg imu_topic)" />
+      <arg name="odom0_topic" default="$(arg odom_real_topic)" />
+      <arg name="map_frame" default="$(arg map_frame)" />
+      <arg name="base_link_frame" default="$(arg base_frame)" />
+      <arg name="world_frame" default="$(arg odom_frame)" />
+      <arg name="param_file" default="$(find ekf_localization)/param/ekf.yaml" />
+    </include>
+
+  </group>
+
+  <!-- savemap_gmap -->
+  <group if="$(arg savemap_gmap)">
+    <arg name="world_name" default="map"/>
+    <node pkg="map_server" type="map_saver" name="map_saver" args="-f map/map"/>
+  </group>
+
+ 
+  <!-- navigation -->
+  <group if="$(arg navigation)">
+    <arg name="map_name" default="map" />
+    <include file="$(find launch_real)/launch/run_navigation.launch">
+      <arg name="map_topic" default="$(arg map_topic)" />
+      <arg name="scan_topic" default="$(arg scan_topic)" />
+      <arg name="cmd_topic" default="$(arg cmd_topic)" />
+      <arg name="odom_topic" default="$(arg odom_topic)" />
+      <arg name="laser_frame" default="$(arg laser_frame)" />
+      <arg name="base_frame" default="$(arg base_frame)" />
+      <arg name="map_frame" default="$(arg map_frame)" />
+      <arg name="odom_frame" default="$(arg odom_frame)" />
+      <arg name="mapfile_name" default="$(arg map_name)" />
+      <arg name="origin_x" default="$(arg origin_x)" />
+      <arg name="origin_y" default="$(arg origin_y)" />
+    </include>
+  </group>
+
+  <!-- rviz -->
+  <node pkg="rviz" type="rviz" name="rviz" args="-d $(find launch_real)/rviz/YL_basic.rviz" if="$(arg rviz)" />
+
+
+</launch>

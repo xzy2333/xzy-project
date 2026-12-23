@@ -1,7 +1,7 @@
 # TurtleBot3 在 Gazebo 中跑通 SLAM 建图与自主导航（ROS1 Noetic 实战 + 踩坑记录）
 
 > 项目：[xzy-project](../README.md) · 环境：Ubuntu 20.04 + ROS1 Noetic + Gazebo 11 · 车型：waffle_pi
-> 状态：已跑通（2026-08-09）· 配套视频清单见 [VIDEO_CHECKLIST.md](VIDEO_CHECKLIST.md)
+> 状态：已跑通（2026-08-09）
 
 ## 1. 背景
 
@@ -178,7 +178,7 @@ Gmapping 可以看成它的"工业版"——同样是栅格地图 + 扫描匹配
 1. ~~用 Gazebo Building Editor 搭一个自己的环境~~ → **已完成，见第 10 节**
 2. 迁移到 ROS2 Nav2（集群阶段的主场）
 3. 多车编队：把 m4 领航-跟随接进 Gazebo，开三台 TurtleBot3
-4. 每完成一环录 30 秒视频存档（见 VIDEO_CHECKLIST.md）
+4. 每完成一环保存建图/导航截图与 rosbag 存档
 
 ## 10. 从官方 demo 到自建环境（里程碑 A）
 

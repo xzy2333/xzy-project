@@ -1,78 +1,69 @@
-# xzy-project —— 面向哈工程青岛基地（闫金金老师方向）的仿真项目
+# xzy-project
 
-目标：按"先车后船"主线，用纯电脑仿真把无人系统的四层关键技术（**感知→规划→控制→协同**）先在小车上跑通，再逐个迁移到水面/水下。
+我用来练 ROS / SLAM 的仓库。里面有竞赛智能配送车的实车地面端代码、Gazebo 里搭起来的建图—导航闭环，和后来在 Docker 里配好的 ROS2 / Nav2 环境。手写 SLAM 的部分放在最后，是为了搞懂原理，用 AI 辅助写的一个最小版本。
 
-逻辑：算法与载体无关——小车、无人机、船用的是同一套 ROS2/SLAM/规划/控制栈，变的只是模型、动力学、传感器。所以先用小车把闭环跑通（Gazebo + RViz 可视化），再把同一套技术迁移到船/UUV（换 URDF、换 Stonefish、加洋流/声呐约束）。
+> **AI 辅助说明**：仓库里的代码和文字有 AI 参与（生成/补全代码、解释报错、整理文档）。实验怎么设、跑哪组参数、每个数字怎么核对，是我自己定、自己跑的。手写 SLAM 那块尤其如此——AI 帮着写，我对着原理和实验一点点把它弄明白。
 
-## 目录结构
+## 做过什么
+
+### 1. 大学生汽车竞赛·智能配送（2025，国家二等奖）
+
+我在队里管地面端的路线规划和建图。车上有 ydlidar 激光雷达、hipnuc IMU 和轮速里程计，系统跑在 ROS1 上。
+
+建图用的是 r8c_gmapping，定位用 robot_localization 的 EKF，把 IMU 和 `/odom_real` 轮速融在一起；`map→odom→base_link` 这条 TF 链是我调的，雷达和 IMU 的外参用 `static_transform_publisher` 写死。路线规划自己写了个 `multi_goals_navigation.py`（419 行）：目标点从 YAML 读进来转成 `PoseStamped`，按顺序发到 `/move_base_simple/goal` 交给 `move_base`，每换一个点前先 `clear_costmaps` 清一次旧障碍，再听 `/move_base/result` 判断到没到。到了指定点会往 `/allowTakeoff` 发个信号，让队友那边控制无人机起飞或降落；无人机侧的 `offboard.cpp` 是队友写的，没放进仓库。
+
+代码在 [`competition_delivery/`](competition_delivery/README.md)，去掉了实验机上的绝对路径，顺手补了一个漏初始化的变量。
+
+### 2. ROS1 自建场景的建图—导航闭环
+
+把官方的 turtlebot3_world 跑通之后，我用 SDF 手写了一个 8×6 m 的小场景 `worlds/xzy_lab.world`：一面带门洞的隔断墙，加柜子、货箱和立柱，故意摆得不对称。360 束激光里有 285 束是有效回波。gmapping 建图、map_server 存图、AMCL 定位、move_base 导航，整套流程封成了几条 launch。
+
+调 gmapping 时做了 A–E 五组参数对照，默认用 E 组：容差 2 格 IoU 从 0.432 到 0.452，更新帧数从 169 降到 108。中间有个反直觉的地方——B 组只把距离/角度阈值调细了，结果完全没变好；后来发现是 `temporalUpdate` 0.5 s 在主导，把它放到 2 s（D/E 组）之后细阈值才起作用。数据记在 `docs/gmapping_param_sweep.md`。
+
+导航跑了 3 个目标点，13.0 s / 18.0 s / 33.6 s 全部到达。中途 spawn 了一个 0.8 m 的箱子挡在路上，代价地图上能看到 233 个致命格，最后 27.1 s 绕过去到达（没箱子是 27.0 s）。踩的坑写在 `blog/01_gazebo_slam_navigation.md`。
+
+### 3. ROS2 / Nav2（Docker）
+
+环境后来搬到了 Docker 里的 ROS2 Humble，镜像里把仿真、建图和导航都装好了，中间修了跨容器收不到数据的问题。`launch/ros2/` 下有自建世界仿真、Cartographer 建图、Nav2 导航三个 launch；ROS1 存的老地图把 yaml 改成相对路径后也能直接在 Nav2 里用（`scripts/ros2_nav_old_map.sh`）。`turtlebot3_waffle_pi` 的模型精简过（去掉 30 Hz 相机、关掉激光可视化），另外写了 `ros2_kill.sh` 清卡住的进程。用法见 `launch/ros2/README.md` 和 `ros2_car/README.md`。
+
+## 原理验证：手写 2D 栅格 SLAM
+
+想看明白 gmapping 里到底在干什么，就让 AI 辅助用 Python 写了个最小版本，原理我对着代码一块块过：log-odds 更新栅格，两级相关扫描匹配修位姿，再加一道验收门槛。同一份 rosbag 同时喂给它和 gmapping 做对比，另外做了 E1–E5 组控制变量实验，结论是 gmapping 在没有墙、障碍又稀疏的场景会飘，因为大部分激光回波超出 8 m 量程被截断，不同位置的观测几乎完全一样。数字和口径都在 `m1_slam_sim/EXPERIMENTS.md`——里面的 RMSE、IoU 都标了是哪个世界、哪个种子、原始还是容差版，不同组的数不能直接比。
+
+## 目录
 
 ```
 xzy-project/
-├── CHECKLIST.md              # 技术栈清单（勾选用，最重要）
-├── m1_slam_sim/              # 感知：手写 2D 栅格 SLAM（先懂原理）
-├── m2_waypoint_control/      # 控制：LOS 制导 + PID 航点跟踪
-├── m3_path_planning/         # 规划：A*（洋流版本留给船）
-├── m4_swarm/                 # 协同：领航-跟随编队 + 避碰
-├── thesis/                   # 毕业设计选题存档（无人机集群分布式任务分配，考后启动）
-├── ros2_car/                 # 车上跑 ROS2+Gazebo+RViz 的教程（turtlebot3）
-├── docker/                   # ROS2 Humble 容器（20.04 上用 Docker 跑）
-├── maps/                     # ROS1 主线建图保存的地图（map.yaml + map.pgm）
-├── blog/                     # 技术博客初稿 + 演示视频录制清单（复试素材）
-├── docs/                     # 环境恢复指南 + 自测题答案等文档
-├── scripts/                  # 环境备份 / 恢复 / Codex 备份脚本
+├── competition_delivery/     # 竞赛实车地面端代码（ROS1）
+├── launch/                   # ROS1 launch 和 gmapping 参数组；launch/ros2/ 是 ROS2 版
+├── worlds/ maps/             # 自建 Gazebo 世界、机器人模型、地图
+├── scripts/                  # 世界布局、地图质量、固定路线、验收、ROS2 辅助脚本
+├── docker/ ros2_car/         # ROS2 Humble 容器和 TurtleBot3 环境记录
+├── m1_slam_sim/              # 手写 2D 栅格 SLAM 与同输入对照
+├── m2_waypoint_control/      # LOS + PID 航点跟踪（数值仿真）
+├── m3_path_planning/         # A* 路径规划（数值仿真）
+├── m4_swarm/                 # 领航-跟随编队（数值仿真，收敛问题已修）
+├── blog/ docs/               # 技术博客与实验文档
+├── CHECKLIST.md              # 技术栈清单和完成情况
+├── AGENTS.md                 # 踩过的坑、否掉的结论
 └── README.md
 ```
 
-> 要清理硬盘重装系统？先看 [docs/ENV_RESTORE.md](docs/ENV_RESTORE.md)，运行 `scripts/backup_env.sh` 抓取环境快照，重装后按指南一键恢复。
+## 跑起来
 
-## 快速开始（不需要 ROS，今天就能跑）
-
-```bash
-cd ~/xzy-project/m1_slam_sim
-python3 run.py        # 生成 output/m1_slam_compare.png（SLAM 原理演示）
-python3 experiment.py # 参数实验：漂移/搜索窗口对建图质量的影响（约 5 分钟）
-
-cd ~/xzy-project/m2_waypoint_control
-python3 run.py        # 生成 output/m2_trajectory.png 和 m2_control.png
-
-cd ~/xzy-project/m3_path_planning
-python3 run.py        # 生成 output/m3_compare.png
-
-cd ~/xzy-project/m4_swarm
-python3 run.py        # 生成 output/m4_formation.png
-```
-
-依赖：Python 3.8 + numpy + matplotlib（本机已具备）。
-
-**每个包和命令是干什么的，见 [COMMANDS.md](COMMANDS.md)（功能包与命令清单）。**
-
-## 时间线
-
-| 时间 | 任务 |
-|---|---|
-| 8 月 | **已完成**：ROS1 单车闭环（gmapping 建图 → AMCL/move_base 导航）、m1 手写 SLAM 与 gmapping 同输入对比（见 `m1_slam_sim/EXPERIMENTS.md`） |
-| 9 月 | **已完成**：博客与实验证据整改、备课讲解稿；**里程碑 A 自建 Gazebo 环境**（`worlds/xzy_lab.world` + `maps/xzy_lab.*`，建图与导航已跑通）；ROS2 迁移规划 |
-| 10 月中~12 月 | 项目冻结，全力初试 |
-| 12 月考完~2 月 | m2–m4 接入 ROS（当前为纯数值仿真）、ROS2/Nav2、视频 + 简历 |
-| 出分后 | 邮件联系闫老师，附 GitHub + 视频 |
-
-## ROS2 怎么用（Ubuntu 20.04）
-
-> 本机已装 ROS1 Noetic（`/opt/ros/noetic` + Gazebo 11）。**先用 ROS1 跑通主流程**（见 [ENV_SETUP.md](ENV_SETUP.md) 第 4 节）；ROS2 用 Docker 跑 Humble，作为集群/多机阶段的备用环境：
+不用 ROS 的几个数值模块只需要 Python 3.8 + numpy + matplotlib：
 
 ```bash
-sudo apt update && sudo apt install -y docker.io
-sudo usermod -aG docker $USER   # 然后注销重登
-cd ~/xzy-project/docker
-./run.sh bash                   # 进入 ROS2 Humble 容器
+cd ~/xzy-project/m1_slam_sim && python3 run.py
+cd ~/xzy-project/m2_waypoint_control && python3 run.py
+cd ~/xzy-project/m3_path_planning && python3 run.py
+cd ~/xzy-project/m4_swarm && python3 run.py
 ```
 
-容器里已经预装 ROS2 Humble 桌面版 + Python 工具。Stonefish 水下仿真器等用到时再装。
+其余命令见 [COMMANDS.md](COMMANDS.md)。
 
-## 下一步
+## 说明
 
-1. 状态口径：**ROS1 单车闭环已完成**；m2–m4（航点控制/A* 路径/编队）目前是纯
-   数值仿真，接入 ROS 属于下一阶段，README 与博客都按此口径表述
-2. 博客与讲解稿已定稿（`blog/`），按 `blog/VIDEO_CHECKLIST.md` 录演示视频
-3. 复现实验：`cd m1_slam_sim && python3 compare_gmapping.py --with-gmapping`
-4. 重装系统恢复材料在 `~/env_backup/`（仓库外），见 `docs/ENV_RESTORE.md`
+本机是 Ubuntu 20.04 + ROS1 Noetic + Gazebo 11；ROS2 Humble 在 Docker 里跑（`docker/run.sh`）。环境细节看 [ENV_SETUP.md](ENV_SETUP.md) 和 [AGENTS.md](AGENTS.md)。
+
+实验里的数字都按「我设定 / 我选 / 我算 / 我跑出来」记了出处，不同世界、种子、容差设置下的指标不能直接比，报数前先说口径。

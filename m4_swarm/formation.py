@@ -3,7 +3,7 @@
 
 - 领航者沿航点纯追踪
 - 跟随者：跟踪"领航者机体坐标系下的目标队形位置" + 与邻居/障碍物的势场避碰
-- 这是"集群协同"的入门版本；闫老师方向的进阶是共识算法、任务分配、全覆盖
+- 这是"集群协同"的入门版本；进阶方向是共识算法、任务分配、全覆盖
 """
 
 import numpy as np
@@ -21,8 +21,10 @@ class Leader:
         self.yaw = 0.0
         self.speed = speed
         self.idx = 0
+        self._done = False
 
-    def step(self, dt):
+    def step(self, dt, w_max=1.2, stop_r=0.15):
+        """领航者步进：yaw 角速率限幅 + 终点停车，避免拐角目标点瞬跳与终点震荡。"""
         if self.idx < len(self.waypoints) - 1:
             target = self.waypoints[self.idx + 1]
         else:
@@ -31,7 +33,12 @@ class Leader:
         dist = float(np.hypot(*vec))
         if dist < 0.5 and self.idx < len(self.waypoints) - 2:
             self.idx += 1
-        self.yaw = float(np.arctan2(vec[1], vec[0]))
+        if self._done or dist < stop_r:
+            self._done = True
+            return np.zeros(2)
+        target_yaw = float(np.arctan2(vec[1], vec[0]))
+        dyaw = (target_yaw - self.yaw + np.pi) % (2 * np.pi) - np.pi
+        self.yaw += float(np.clip(dyaw, -w_max * dt, w_max * dt))
         step_v = self.speed * np.array([np.cos(self.yaw), np.sin(self.yaw)])
         self.pos = self.pos + step_v * dt
         return step_v
