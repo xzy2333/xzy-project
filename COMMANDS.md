@@ -2,12 +2,6 @@
 
 > 每一行：先看【是什么】，再看【干什么】。从上往下跑一遍就是完整流程。
 
-## 0. 本仓库 Python 模块（不依赖 ROS，今天就能跑）
-
-| 模块 | 是什么 | 运行命令 | 这个命令干什么 |
-|---|---|---|---|
-| m1_slam_sim | 手写 2D 栅格 SLAM 原理演示 | `cd ~/xzy-project/m1_slam_sim && python3 run.py` | 小车绕圈 + 激光建图，对比"只用里程计"和"扫描匹配修正"的轨迹误差，生成 `output/m1_slam_compare.png` |
-
 ## 1. Docker（在 20.04 上跑 ROS2 Humble 的前提）
 
 | 命令 | 干什么 |
@@ -81,13 +75,10 @@ save_map；导航时保持 simulation_world 开着，新终端跑 navigation.lau
 ## 4. 十分钟速通
 
 ```bash
-# 1) 先懂原理（本机直接跑）
-cd ~/xzy-project/m1_slam_sim && python3 run.py
-
-# 2) 进 ROS2 容器
+# 1) 进 ROS2 容器
 cd ~/xzy-project/docker && ./run.sh bash
 
-# 3) 容器内：仿真 + 建图 + 遥控 + 可视化（四个终端，都要先 export）
+# 2) 容器内：仿真 + 建图 + 遥控 + 可视化（四个终端，都要先 export）
 export TURTLEBOT3_MODEL=waffle_pi
 ros2 launch turtlebot3_gazebo turtlebot3_world.launch.py
 ros2 launch turtlebot3_cartographer cartographer.launch.py

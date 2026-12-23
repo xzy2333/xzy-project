@@ -1,8 +1,8 @@
 # xzy-project
 
-我用来练 ROS / SLAM 的仓库。里面有竞赛智能配送车的实车地面端代码、Gazebo 里搭起来的建图—导航闭环，和后来在 Docker 里配好的 ROS2 / Nav2 环境。手写 SLAM 的部分放在最后，是为了搞懂原理，用 AI 辅助写的一个最小版本。
+我用来练 ROS 的仓库。里面有竞赛智能配送车的实车地面端代码、Gazebo 里搭起来的建图—导航闭环，和后来在 Docker 里配好的 ROS2 / Nav2 环境。
 
-> **AI 辅助说明**：仓库里的代码和文字有 AI 参与（生成/补全代码、解释报错、整理文档）。实验怎么设、跑哪组参数、每个数字怎么核对，是我自己定、自己跑的。手写 SLAM 那块尤其如此——AI 帮着写，我对着原理和实验一点点把它弄明白。
+> **AI 辅助说明**：仓库里的代码和文字有 AI 参与（生成/补全代码、解释报错、整理文档）。实验怎么设、跑哪组参数、每个数字怎么核对，是我自己定、自己跑的。
 
 ## 做过什么
 
@@ -26,10 +26,6 @@
 
 环境后来搬到了 Docker 里的 ROS2 Humble，镜像里把仿真、建图和导航都装好了，中间修了跨容器收不到数据的问题。`launch/ros2/` 下有自建世界仿真、Cartographer 建图、Nav2 导航三个 launch；ROS1 存的老地图把 yaml 改成相对路径后也能直接在 Nav2 里用（`scripts/ros2_nav_old_map.sh`）。`turtlebot3_waffle_pi` 的模型精简过（去掉 30 Hz 相机、关掉激光可视化），另外写了 `ros2_kill.sh` 清卡住的进程。用法见 `launch/ros2/README.md` 和 `ros2_car/README.md`。
 
-## 原理验证：手写 2D 栅格 SLAM
-
-想看明白 gmapping 里到底在干什么，就让 AI 辅助用 Python 写了个最小版本，原理我对着代码一块块过：log-odds 更新栅格，两级相关扫描匹配修位姿，再加一道验收门槛。同一份 rosbag 同时喂给它和 gmapping 做对比，另外做了 E1–E5 组控制变量实验，结论是 gmapping 在没有墙、障碍又稀疏的场景会飘，因为大部分激光回波超出 8 m 量程被截断，不同位置的观测几乎完全一样。数字和口径都在 `m1_slam_sim/EXPERIMENTS.md`——里面的 RMSE、IoU 都标了是哪个世界、哪个种子、原始还是容差版，不同组的数不能直接比。
-
 ## 目录
 
 ```
@@ -39,7 +35,6 @@ xzy-project/
 ├── worlds/ maps/             # 自建 Gazebo 世界、机器人模型、地图
 ├── scripts/                  # 世界布局、地图质量、固定路线、验收、ROS2 辅助脚本
 ├── docker/ ros2_car/         # ROS2 Humble 容器和 TurtleBot3 环境记录
-├── m1_slam_sim/              # 手写 2D 栅格 SLAM 与同输入对照
 ├── blog/ docs/               # 技术博客与实验文档
 ├── AGENTS.md                 # 踩过的坑、否掉的结论
 └── README.md
@@ -47,13 +42,7 @@ xzy-project/
 
 ## 跑起来
 
-不用 ROS 的 m1 数值模块只需要 Python 3.8 + numpy + matplotlib：
-
-```bash
-cd ~/xzy-project/m1_slam_sim && python3 run.py
-```
-
-其余命令见 [COMMANDS.md](COMMANDS.md)。
+命令清单见 [COMMANDS.md](COMMANDS.md)。
 
 ## 说明
 
