@@ -58,5 +58,3 @@ cd ~/xzy-project/m1_slam_sim && python3 run.py
 ## 说明
 
 本机是 Ubuntu 20.04 + ROS1 Noetic + Gazebo 11；ROS2 Humble 在 Docker 里跑（`docker/run.sh`）。环境细节看 [ENV_SETUP.md](ENV_SETUP.md) 和 [AGENTS.md](AGENTS.md)。
-
-实验里的数字都按「我设定 / 我选 / 我算 / 我跑出来」记了出处，不同世界、种子、容差设置下的指标不能直接比，报数前先说口径。
