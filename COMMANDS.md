@@ -7,9 +7,6 @@
 | 模块 | 是什么 | 运行命令 | 这个命令干什么 |
 |---|---|---|---|
 | m1_slam_sim | 手写 2D 栅格 SLAM 原理演示 | `cd ~/xzy-project/m1_slam_sim && python3 run.py` | 小车绕圈 + 激光建图，对比"只用里程计"和"扫描匹配修正"的轨迹误差，生成 `output/m1_slam_compare.png` |
-| m2_waypoint_control | LOS 制导 + PID 航点控制 | `cd ~/xzy-project/m2_waypoint_control && python3 run.py` | 仿真小车按航点巡航（带洋流扰动），生成轨迹图 + 控制量图 |
-| m3_path_planning | 洋流场 A* 路径规划 | `cd ~/xzy-project/m3_path_planning && python3 run.py` | 对比"最短路径 vs 最短时间路径"，生成 `output/m3_compare.png` 和指标 |
-| m4_swarm | 领航-跟随编队 | `cd ~/xzy-project/m4_swarm && python3 run.py` | 仿真 3 艘跟随艇保持队形 + 避障，生成编队图 + 误差收敛曲线 |
 
 ## 1. Docker（在 20.04 上跑 ROS2 Humble 的前提）
 

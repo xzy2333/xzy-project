@@ -6,16 +6,13 @@
 
 沟通方式：中文、结论与数字先行，再给依据；未验证的必须标注；不接受"听起来合理"的机制解释。每个数字要有出处，不同口径不许混用。
 
-文档入口：对外说明 `README.md`、命令清单 `COMMANDS.md`、环境 `ENV_SETUP.md`、技术栈与完成度 `CHECKLIST.md`、证据文档 `docs/` 与 `m1_slam_sim/EXPERIMENTS.md`。**不要把那些内容抄进本文件。**
+文档入口：对外说明 `README.md`、命令清单 `COMMANDS.md`、环境 `ENV_SETUP.md`、证据文档 `docs/` 与 `m1_slam_sim/EXPERIMENTS.md`。**不要把那些内容抄进本文件。**
 
 ## 两套编号别混（最容易踩）
 
-- `m1_slam_sim`（栅格 SLAM）、`m2_waypoint_control`（LOS+PID 航点）、
-  `m3_path_planning`（A*）、`m4_swarm`（领航-跟随编队）是**纯 Python 数值模块**，
-  不依赖 ROS，`cd mN_xxx && python3 run.py` 直接跑，产物在各自 `output/`。
-- `CHECKLIST.md` 里的 M1–M7 是**技术栈清单分组**，不是目录。
-  对应：m1↔M1、m2↔M3、m3↔M4、m4↔M5；M2(ROS2)、M6(EKF/SLAM)、M7(水下识别) 暂无独立目录。
-- `competition_delivery/` 是竞赛实车地面端代码（ROS1），与 m1–m4 数值模块不是一套工程，勿混用运行方式。
+- `m1_slam_sim` 是纯 Python 数值模块（栅格 SLAM），不依赖 ROS，`cd m1_slam_sim && python3 run.py` 直接跑，产物在 `output/`。
+- m2–m4（航点控制 / A* 规划 / 编队）与 `CHECKLIST.md` 已移到私有笔记仓库 `xzy-notes`，不在本公开仓库；旧文档里出现的 m2–m4 指这三个模块。
+- `competition_delivery/` 是竞赛实车地面端代码（ROS1），与 m1 数值模块不是一套工程，勿混用运行方式。
 
 ## 目录约定
 
@@ -103,9 +100,7 @@ m1 轨迹 RMSE 单种子波动 0.09–0.21 m，只能报范围；真值仅存在
 
 - m1：`run.py` 出重影/清晰对比图；`experiment.py` 出参数扫描 CSV/PNG；
   `compare_gmapping.py` 出对比图并追加指标行；所有结论标注口径。
-- m2：出轨迹图与控制量图，带洋流扰动仍能跟踪收敛。
-- m3：出"最短路径 vs 最短时间路径"对比图与指标。
-- m4：出编队图，稳态误差与标准差归零（2026-12-23 已修复并验证）。
+- m2–m4（已迁私有笔记仓库）：出图与收敛验证见 `xzy-notes`。
 - ROS1 主线：世界可加载且激光有效回波占多数；建图无重影、无丢帧；地图 yaml 用相对路径；
   导航启动即定位在建图起点、三个目标点全部到达、能绕开中途插入的未知障碍（代价地图可见致命格）。
 - 文档：每个数字有出处；不同口径不混用；不写未验证的机制解释。
@@ -119,7 +114,7 @@ m1 轨迹 RMSE 单种子波动 0.09–0.21 m，只能报范围；真值仅存在
 ## 现状（2026-12-23）
 
 - 竞赛实车地面端代码已整理进 `competition_delivery/`（不含队友 `offboard.cpp`）。
-- m1 仍是离线 Python 工具，尚无 ROS 节点；m2–m4 未接入 ROS。
+- m1 仍是离线 Python 工具，尚无 ROS 节点。
 - ROS2/Nav2 容器方案已打通：`docker/` 镜像固化仿真—建图—导航全家桶，`launch/ros2/` 提供自建世界仿真、Cartographer 建图、Nav2 导航，`scripts/ros2_*.sh` 支持老图跨端复用、保存地图与进程清理；`worlds/models/turtlebot3_waffle_pi/` 为精简模型。本机 Docker 待安装后即可实跑。
-- m4 编队收敛已修复：Leader 加 yaw 限幅 + 终点停车，稳态误差与标准差归零。
+- m2–m4 与 CHECKLIST 已移出到私有笔记仓库 `xzy-notes`（m4 收敛已修复）。
 - 公开仓库仅保留工程与实验文档；学习过程材料另行归档在仓库外。

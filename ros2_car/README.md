@@ -71,12 +71,12 @@ export TURTLEBOT3_MODEL=waffle_pi
 ros2 launch turtlebot3_navigation2 navigation2.launch.py use_sim_time:=true map:=/workspace/maps/ros2_lab.yaml
 ```
 
-RViz 里用 "2D Goal Pose" 点一个目标，小车自动规划路径并导航过去。Nav2 的全局规划器干的事，和你 [m3](../m3_path_planning/README.md) 里写的 A* 是同一个逻辑。
+RViz 里用 "2D Goal Pose" 点一个目标，小车自动规划路径并导航过去。Nav2 的全局规划器干的事，和你 m3 里写的 A* 是同一个逻辑。
 
 ## A4：多车（集群的工程版，考完研后做）
 
 - 用多命名空间启动多台 TurtleBot3 仿真，每台跑一套 slam_toolbox
-- 把你 [m4](../m4_swarm/README.md) 的编队算法包成 ROS2 节点：订阅各车位姿（`/robotX/odom`），计算队形指令，发布到各车 `/robotX/cmd_vel`
+- 把 m4 的编队算法包成 ROS2 节点：订阅各车位姿（`/robotX/odom`），计算队形指令，发布到各车 `/robotX/cmd_vel`
 - 这一步就是"集群"从 Python 动画变成真 ROS2 系统的过程
 
 ## 车 → 船迁移对照（技术栈不变，只换载体）

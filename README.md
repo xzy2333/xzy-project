@@ -40,24 +40,17 @@ xzy-project/
 ├── scripts/                  # 世界布局、地图质量、固定路线、验收、ROS2 辅助脚本
 ├── docker/ ros2_car/         # ROS2 Humble 容器和 TurtleBot3 环境记录
 ├── m1_slam_sim/              # 手写 2D 栅格 SLAM 与同输入对照
-├── m2_waypoint_control/      # LOS + PID 航点跟踪（数值仿真）
-├── m3_path_planning/         # A* 路径规划（数值仿真）
-├── m4_swarm/                 # 领航-跟随编队（数值仿真，收敛问题已修）
 ├── blog/ docs/               # 技术博客与实验文档
-├── CHECKLIST.md              # 技术栈清单和完成情况
 ├── AGENTS.md                 # 踩过的坑、否掉的结论
 └── README.md
 ```
 
 ## 跑起来
 
-不用 ROS 的几个数值模块只需要 Python 3.8 + numpy + matplotlib：
+不用 ROS 的 m1 数值模块只需要 Python 3.8 + numpy + matplotlib：
 
 ```bash
 cd ~/xzy-project/m1_slam_sim && python3 run.py
-cd ~/xzy-project/m2_waypoint_control && python3 run.py
-cd ~/xzy-project/m3_path_planning && python3 run.py
-cd ~/xzy-project/m4_swarm && python3 run.py
 ```
 
 其余命令见 [COMMANDS.md](COMMANDS.md)。
