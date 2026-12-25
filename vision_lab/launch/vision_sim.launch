@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<launch>
+  <!-- 视觉测试用仿真：自建世界 + robot_state_publisher（发布相机 TF）+ 红色地面靶标。
+       注意：相机话题来自官方 turtlebot3_waffle_pi URDF 自带的相机传感器，
+       不要把它和笔记本摄像头内参混用（这里是另一台相机，参数由 /camera/rgb/camera_info 发布）。 -->
+  <arg name="gui" default="true"/>
+  <arg name="target_x" default="-0.8"/>
+  <arg name="target_y" default="-0.3"/>
+
+  <include file="$(env HOME)/xzy-project/launch/simulation_world.launch">
+    <arg name="world_file" value="$(env HOME)/xzy-project/worlds/xzy_lab.world"/>
+    <arg name="gui" value="$(arg gui)"/>
+  </include>
+
+  <!-- robot_state_publisher：发布 base_footprint/base_link/camera_link/camera_rgb_optical_frame 之间的 TF -->
+  <include file="$(find turtlebot3_bringup)/launch/turtlebot3_remote.launch">
+    <arg name="model" value="waffle_pi"/>
+  </include>
+
+  <!-- 红色地面靶标（0.3x0.3x0.01 m，贴地：z=0.005） -->
+  <node pkg="gazebo_ros" type="spawn_model" name="spawn_red_target"
+        args="-file $(env HOME)/xzy-project/vision_lab/worlds/red_target.sdf -sdf -model red_target -x $(arg target_x) -y $(arg target_y) -z 0.005"/>
+</launch>

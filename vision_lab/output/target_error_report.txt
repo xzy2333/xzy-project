@@ -1,0 +1,9 @@
+samples: 30
+ground_truth_odom_xy_m: (-0.800, -0.300)
+estimate_mean_odom_xy_m: (-0.7548, -0.2889)
+mean_error_cm: 4.66
+std_error_cm: 0.35
+max_error_cm: 5.95
+min_error_cm: 4.34
+bias_dx_cm: 4.52
+bias_dy_cm: 1.11

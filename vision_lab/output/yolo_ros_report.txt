@@ -1,0 +1,28 @@
+YOLO11n ONNX ROS1 节点测试（yolo_ros.py）
+
+模型：models/yolo11n_op19.onnx（IR 9 / opset 19，onnxruntime 1.16.3 CPUExecutionProvider）
+默认订阅：/camera/rgb/image_raw
+默认发布：
+  /vision/yolo_detections  std_msgs/String，JSON：
+    {"stamp": ..., "frame_id": ..., "width": 640, "height": 480,
+     "detections": [{"class": "person", "conf": 0.9093, "box": [x1,y1,x2,y2]}, ...]}
+  /vision/yolo_debug_image   sensor_msgs/Image（画框调试图，可用 _publish_debug:=false 关闭）
+私有参数：_model _conf(0.35) _iou(0.45) _image_topic _detection_topic _debug_topic _publish_debug _log_interval(5.0)
+
+一、检测功能验证（录播笔记本帧 output/yolo_input.jpg 通过 /test/image 以 20 Hz 发布）
+  收到 30 条 /vision/yolo_detections，字段/坐标正常。
+  示例检出：person conf=0.9093 box=[55.3,93.4,598.1,474.4]
+            toilet conf=0.6251 box=[587.2,329.0,639.9,476.9]（画面边缘误检，同离线脚本）
+  稳态处理 20.1 fps（受发布 20 Hz 限制），平均 32.1 ms/帧（pre 4.7 / infer 25.3 / post 2.1 ms）；
+  启动首段含预热，平均 49.7 ms/帧，不计入稳态。
+
+二、Gazebo 相机集成（vision_sim.launch gui:=false，xzy_lab.world）
+  相机 /camera/rgb/image_raw 平均 28.6 Hz（rostopic hz 窗口 131）
+  节点输出 /vision/yolo_detections 平均 28.8 Hz（窗口 132）
+  调试图 /vision/yolo_debug_image 平均 27.7 Hz（窗口 125）
+  节点处理均值 32.4 ms/帧（pre 5.9 / infer 24.5 / post 2.0 ms；另一段 32.6 ms/帧）
+  该场景无 COCO 80 类物体，detections 为空数组属正常。
+  结论：节点能跟上约 29 Hz 的仿真相机（吞吐与相机同频），单帧处理约 32 ms。
+
+备注：COCO 预训练模型不认识红色靶标/ArUco，未测 mAP；此报告只证明 ROS 图像订阅→ONNX CPU 推理→
+JSON 检测结果+调试图发布链路可运行、吞吐跟得上仿真相机。

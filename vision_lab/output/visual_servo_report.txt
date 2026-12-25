@@ -1,0 +1,17 @@
+视觉伺服跟随测试（vision_follow.py，standoff=0.8 m，stop_on_converge=true）
+
+测试条件：自建 xzy_lab.world，车 spawn 在 odom (-2.0, -0.5)，红靶标 0.3x0.3x0.01 m 贴地；
+视觉节点 vision_target.py（ground_z=0.01）估计目标位置，vision_follow.py 输出 /cmd_vel。
+实际距离/方位由 TF odom->base_footprint 与靶标真值（世界=odom 坐标）计算。
+
+测试 1：靶标世界坐标 (-0.8, -0.3)
+  收敛耗时（ROS 仿真时间）: 8.05 s
+  最终视觉估计: dist=0.827 m, bearing=-0.013 rad
+  最终实际: dist=0.8070 m, standoff_err=+0.0070 m, bearing=-0.0266 rad (-1.52 deg)
+
+测试 2：靶标世界坐标 (-0.7, -0.1)
+  收敛耗时（ROS 仿真时间）: 9.60 s
+  最终视觉估计: dist=0.816 m, bearing=-0.019 rad
+  最终实际: dist=0.8113 m, standoff_err=+0.0113 m, bearing=-0.0239 rad (-1.37 deg)
+
+备注：以上为单次实测；stop_on_converge=true 时节点先发零速、打印 CONVERGED/STOP 再退出。

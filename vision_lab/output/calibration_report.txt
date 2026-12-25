@@ -1,0 +1,43 @@
+frames_captured: 16
+frames_used: 12
+frames_dropped: 11, 12, 13, 14
+outlier_threshold_px: 1.00
+rms_reprojection_error_px: 0.1218
+mean_reprojection_error_px: 0.0971
+rms_before_reject_px: 1.5825
+camera_matrix:
+[[635.38269251   0.         312.68393406]
+ [  0.         636.09639396 236.86597473]
+ [  0.           0.           1.        ]]
+distortion_coefficients:
+[[-0.03029625  0.45678499 -0.00316898 -0.00301327 -1.98095544]]
+per_frame_mean_error_px (final calibration, all frames):
+  01: 0.1775  keep
+  02: 0.2005  keep
+  03: 0.2248  keep
+  04: 0.1656  keep
+  05: 0.1795  keep
+  06: 0.2815  keep
+  07: 0.1628  keep
+  08: 0.2138  keep
+  09: 0.1727  keep
+  10: 0.1845  keep
+  11: 1.7433  DROP
+  12: 3.2774  DROP
+  13: 2.3982  DROP
+  14: 2.0090  DROP
+  15: 0.3050  keep
+  16: 0.3956  keep
+per_frame_mean_error_px (after reject, kept frames):
+  01: 0.1033
+  02: 0.0902
+  03: 0.1106
+  04: 0.0782
+  05: 0.0754
+  06: 0.0652
+  07: 0.0853
+  08: 0.0710
+  09: 0.1269
+  10: 0.1426
+  15: 0.1161
+  16: 0.1004

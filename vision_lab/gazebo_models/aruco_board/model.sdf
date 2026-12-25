@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<sdf version="1.6">
+  <model name="aruco_board">
+    <static>true</static>
+    <link name="link">
+      <collision name="collision">
+        <geometry><box><size>0.01 0.28 0.28</size></box></geometry>
+      </collision>
+      <visual name="visual">
+        <geometry><box><size>0.01 0.28 0.28</size></box></geometry>
+        <material>
+          <script>
+            <uri>model://aruco_board/materials/scripts</uri>
+            <uri>model://aruco_board/materials/textures</uri>
+            <name>ArUco/Board</name>
+          </script>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>

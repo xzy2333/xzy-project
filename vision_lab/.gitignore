@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+
+# 含人像的原始采集帧和去畸变对比图，不放进公开仓库（本地保留用于复核）
+output/captures/
+output/undistort_before_after.jpg
+
+# 笔记本摄像头实拍帧/结果图（可能含人脸或房间），不进公开仓库
+output/yolo_input.jpg
+output/yolo_result.jpg
+output/aruco_input.jpg
+output/aruco_result.jpg
+
+# 下载的 ONNX 模型（约 10 MB），不进公开仓库
+models/
